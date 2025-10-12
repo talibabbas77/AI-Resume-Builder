@@ -1,15 +1,24 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-if (!process.env.GEMINI_API_KEY) {
-  throw new Error('GEMINI_API_KEY is not defined in environment variables');
+let genAI: GoogleGenerativeAI | null = null;
+
+function getGeminiClient() {
+  if (!genAI) {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error('GEMINI_API_KEY is not defined in environment variables');
+    }
+    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  }
+  return genAI;
 }
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-export const geminiModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+function getGeminiModel() {
+  return getGeminiClient().getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+}
 
 export async function generateResumeContent(prompt: string): Promise<string> {
   try {
+    const geminiModel = getGeminiModel();
     const result = await geminiModel.generateContent(prompt);
     const response = result.response;
     const text = response.text();
@@ -55,15 +64,16 @@ Respond in this exact JSON format:
 }`;
 
   try {
+    const geminiModel = getGeminiModel();
     const result = await geminiModel.generateContent(prompt);
     const response = result.response.text();
-    
+
     // Extract JSON from response
     const jsonMatch = response.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       throw new Error('Invalid response format from AI');
     }
-    
+
     const parsed = JSON.parse(jsonMatch[0]);
     return {
       score: Math.min(100, Math.max(0, parsed.score)),
@@ -109,6 +119,7 @@ Provide ONLY the improved content in HTML format without explanations or metadat
 `;
 
   try {
+    const geminiModel = getGeminiModel();
     const result = await geminiModel.generateContent(prompt);
     return result.response.text().trim();
   } catch (error) {
@@ -144,6 +155,7 @@ Provide ONLY the summary text in HTML format without any additional formatting o
 `;
 
   try {
+    const geminiModel = getGeminiModel();
     const result = await geminiModel.generateContent(prompt);
     const text = result.response.text().trim();
     return text;
@@ -175,15 +187,16 @@ Respond with a JSON array of skills only:
 `;
 
   try {
+    const geminiModel = getGeminiModel();
     const result = await geminiModel.generateContent(prompt);
     const response = result.response.text();
-    
+
     // Extract JSON array from response
     const jsonMatch = response.match(/\[[\s\S]*\]/);
     if (!jsonMatch) {
       return [];
     }
-    
+
     const skills = JSON.parse(jsonMatch[0]);
     return skills.filter((skill: string) => !currentSkills.includes(skill));
   } catch (error) {

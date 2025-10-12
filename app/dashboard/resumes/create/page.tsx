@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   User, Mail, Phone, MapPin, Briefcase, GraduationCap, 
-  Award, Sparkles, Save, Eye, Loader2, Plus, X, Link as LinkIcon
+  Award, Sparkles, Save, Eye, Loader2, Plus, X, Link as LinkIcon, FileText
 } from 'lucide-react';
 import axios from '@/lib/axios';
 import toast from 'react-hot-toast';
@@ -50,15 +50,34 @@ export default function CreateResumePage() {
   const [aiLoading, setAiLoading] = useState(false);
   const [resumeTitle, setResumeTitle] = useState('');
   const [template, setTemplate] = useState('modern');
+  const [templateName, setTemplateName] = useState('Modern Professional');
 
-  // Get template from URL query params
+  // Get template from URL query params and fetch template name
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const templateParam = params.get('template');
     if (templateParam) {
       setTemplate(templateParam);
+      // Fetch template details
+      fetchTemplateDetails(templateParam);
     }
   }, []);
+
+  const fetchTemplateDetails = async (templateId: string) => {
+    try {
+      const response = await fetch('/api/templates');
+      const data = await response.json();
+      
+      if (data.success) {
+        const selectedTemplate = data.templates.find((t: any) => t.id === templateId);
+        if (selectedTemplate) {
+          setTemplateName(selectedTemplate.name);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching template details:', error);
+    }
+  };
   
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
     fullName: '',
@@ -271,6 +290,18 @@ export default function CreateResumePage() {
         <p className="text-purple-100">
           Build an ATS-friendly resume with AI assistance
         </p>
+        <div className="mt-4 flex items-center space-x-2">
+          <FileText className="h-5 w-5 text-purple-100" />
+          <span className="text-sm text-purple-100">
+            Using template: <strong className="text-white">{templateName}</strong>
+          </span>
+          <button
+            onClick={() => router.push('/dashboard/templates')}
+            className="ml-4 px-3 py-1 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors"
+          >
+            Change Template
+          </button>
+        </div>
       </div>
 
       {/* Resume Title */}

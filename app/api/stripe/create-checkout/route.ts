@@ -2,9 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import bcrypt from 'bcryptjs';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2025-09-30.clover',
-});
+let stripeClient: Stripe | null = null;
+
+function getStripeClient() {
+  if (!stripeClient) {
+    if (!process.env.STRIPE_SECRET_KEY) {
+      throw new Error('STRIPE_SECRET_KEY is not defined in environment variables');
+    }
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-09-30.clover',
+    });
+  }
+  return stripeClient;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -44,6 +54,7 @@ export async function POST(request: NextRequest) {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // Create Stripe Checkout Session
+    const stripe = getStripeClient();
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [
@@ -64,16 +75,16 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       sessionId: session.id,
-      url: session.url 
+      url: session.url
     });
   } catch (error: any) {
     console.error('Stripe checkout error:', error);
-    
+
     // User-friendly error messages
     let userMessage = 'Unable to process payment at this time. Please try again later.';
-    
+
     if (error.type === 'StripeInvalidRequestError') {
       userMessage = 'There was an issue with the payment setup. Please refresh the page and try again.';
     } else if (error.message?.includes('email')) {
@@ -81,7 +92,7 @@ export async function POST(request: NextRequest) {
     } else if (error.message?.includes('price')) {
       userMessage = 'The selected plan is temporarily unavailable. Please try again.';
     }
-    
+
     return NextResponse.json(
       { error: userMessage },
       { status: 500 }

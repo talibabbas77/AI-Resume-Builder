@@ -70,7 +70,7 @@ const Navbar = () => {
           {/* Right Side Buttons */}
           <div className="hidden md:flex items-center space-x-4">
             <Link
-              href="#login"
+              href="/login"
               className="group relative text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors duration-200"
             >
               Login

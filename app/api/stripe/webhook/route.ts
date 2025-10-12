@@ -5,15 +5,25 @@ import connectDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
 import jwt from 'jsonwebtoken';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2025-09-30.clover',
-});
+let stripeClient: Stripe | null = null;
+
+function getStripeClient() {
+  if (!stripeClient) {
+    if (!process.env.STRIPE_SECRET_KEY) {
+      throw new Error('STRIPE_SECRET_KEY is not defined in environment variables');
+    }
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-09-30.clover',
+    });
+  }
+  return stripeClient;
+}
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 
 export async function POST(request: NextRequest) {
   console.log('🔔 Webhook received!');
-  
+
   try {
     const body = await request.text();
     const headersList = await headers();
@@ -25,6 +35,7 @@ export async function POST(request: NextRequest) {
     let event: Stripe.Event;
 
     try {
+      const stripe = getStripeClient();
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
       console.log('✅ Webhook signature verified');
       console.log('📋 Event type:', event.type);
@@ -42,12 +53,12 @@ export async function POST(request: NextRequest) {
       case 'checkout.session.completed':
         console.log('💳 Processing checkout.session.completed event');
         const session = event.data.object as Stripe.Checkout.Session;
-        
+
         console.log('📋 Session ID:', session.id);
         console.log('💰 Payment status:', session.payment_status);
         console.log('📧 Customer email:', session.customer_email);
         console.log('🏷️ Session metadata:', session.metadata);
-        
+
         // Get metadata from session
         const { plan, email, name, hashedPassword } = session.metadata || {};
 
@@ -81,7 +92,7 @@ export async function POST(request: NextRequest) {
         // Check if user already exists
         console.log('🔍 Checking if user exists:', email.toLowerCase());
         const existingUser = await User.findOne({ email: email.toLowerCase() });
-        
+
         if (existingUser) {
           console.log('👤 User exists, updating plan...');
           // Update existing user's plan

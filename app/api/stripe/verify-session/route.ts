@@ -4,9 +4,19 @@ import jwt from 'jsonwebtoken';
 import connectDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2025-09-30.clover',
-});
+let stripeClient: Stripe | null = null;
+
+function getStripeClient() {
+  if (!stripeClient) {
+    if (!process.env.STRIPE_SECRET_KEY) {
+      throw new Error('STRIPE_SECRET_KEY is not defined in environment variables');
+    }
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2025-09-30.clover',
+    });
+  }
+  return stripeClient;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,6 +31,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Retrieve the session from Stripe
+    const stripe = getStripeClient();
     const session = await stripe.checkout.sessions.retrieve(sessionId);
 
     if (!session) {
@@ -57,7 +68,7 @@ export async function GET(request: NextRequest) {
     if (!user) {
       // User doesn't exist - create it now (webhook might not have fired in dev)
       const { name, hashedPassword } = session.metadata || {};
-      
+
       if (!name || !hashedPassword) {
         return NextResponse.json(
           { error: 'User data not found in session. Please try registering again.' },
@@ -93,10 +104,10 @@ export async function GET(request: NextRequest) {
 
     // Generate JWT token for the user
     const token = jwt.sign(
-      { 
-        userId: user._id.toString(), 
+      {
+        userId: user._id.toString(),
         email: user.email,
-        plan: user.plan 
+        plan: user.plan
       },
       process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: '7d' }
