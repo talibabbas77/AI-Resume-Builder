@@ -19,7 +19,7 @@ const BillingPage = () => {
     try {
       const response = await fetch('/api/auth/verify');
       const data = await response.json();
-      
+
       if (data.success && data.user) {
         setCurrentPlan(data.user.plan || 'free');
       }
@@ -32,7 +32,7 @@ const BillingPage = () => {
 
   const handleUpgrade = async (planType: 'professional' | 'enterprise') => {
     setProcessingUpgrade(planType);
-    
+
     try {
       const response = await fetch('/api/stripe/create-checkout', {
         method: 'POST',
@@ -147,8 +147,8 @@ const BillingPage = () => {
           <div className="flex-1">
             <h3 className="font-semibold text-blue-900 mb-1">Current Plan: {currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)}</h3>
             <p className="text-sm text-blue-800">
-              {currentPlan === 'free' 
-                ? 'You are currently on the free plan. Upgrade to unlock more features and templates.' 
+              {currentPlan === 'free'
+                ? 'You are currently on the free plan. Upgrade to unlock more features and templates.'
                 : `You have access to ${currentPlan === 'professional' ? 'Professional' : 'Enterprise'} features and templates.`
               }
             </p>
@@ -161,23 +161,22 @@ const BillingPage = () => {
         {plans.map((plan, index) => {
           const Icon = plan.icon;
           const isCurrentPlan = currentPlan === plan.id;
-          const canUpgrade = 
+          const canUpgrade =
             (currentPlan === 'free' && (plan.id === 'professional' || plan.id === 'enterprise')) ||
             (currentPlan === 'professional' && plan.id === 'enterprise');
-          
+
           return (
             <motion.div
               key={plan.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden hover:shadow-lg transition-all duration-200 ${
-                plan.recommended 
-                  ? 'border-purple-500 ring-2 ring-purple-200' 
-                  : isCurrentPlan
+              className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden hover:shadow-lg transition-all duration-200 ${plan.recommended
+                ? 'border-purple-500 ring-2 ring-purple-200'
+                : isCurrentPlan
                   ? 'border-green-500'
                   : 'border-gray-200'
-              }`}
+                }`}
             >
               {/* Header */}
               <div className={`bg-gradient-to-r ${plan.color} p-6 text-white`}>

@@ -39,7 +39,7 @@ const TemplatesPage = () => {
     try {
       const response = await fetch('/api/templates');
       const data = await response.json();
-      
+
       if (data.success) {
         setTemplates(data.templates);
         setUserPlan(data.userPlan);
@@ -105,7 +105,7 @@ const TemplatesPage = () => {
     }
   };
 
-  const filteredTemplates = templates.filter(template => 
+  const filteredTemplates = templates.filter(template =>
     filterTier === 'all' || template.tier === filterTier
   );
 
@@ -135,41 +135,37 @@ const TemplatesPage = () => {
       <div className="flex items-center space-x-2 overflow-x-auto pb-2">
         <button
           onClick={() => setFilterTier('all')}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-            filterTier === 'all'
-              ? 'bg-gradient-to-r from-purple-600 to-orange-500 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${filterTier === 'all'
+            ? 'bg-gradient-to-r from-purple-600 to-orange-500 text-white'
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
         >
           All Templates
         </button>
         <button
           onClick={() => setFilterTier('free')}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-            filterTier === 'free'
-              ? 'bg-gradient-to-r from-green-600 to-emerald-500 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${filterTier === 'free'
+            ? 'bg-gradient-to-r from-green-600 to-emerald-500 text-white'
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
         >
           Free
         </button>
         <button
           onClick={() => setFilterTier('professional')}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-            filterTier === 'professional'
-              ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${filterTier === 'professional'
+            ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white'
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
         >
           Professional
         </button>
         <button
           onClick={() => setFilterTier('enterprise')}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-            filterTier === 'enterprise'
-              ? 'bg-gradient-to-r from-purple-600 to-orange-500 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${filterTier === 'enterprise'
+            ? 'bg-gradient-to-r from-purple-600 to-orange-500 text-white'
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
         >
           Enterprise
         </button>
@@ -184,7 +180,7 @@ const TemplatesPage = () => {
           <div>
             <h3 className="font-semibold text-blue-900 mb-1">All Templates Are ATS-Optimized</h3>
             <p className="text-sm text-blue-800">
-              Every template is designed to pass Applicant Tracking Systems (ATS) with high scores. 
+              Every template is designed to pass Applicant Tracking Systems (ATS) with high scores.
               They use standard formatting, clear section headers, and avoid graphics that ATS systems can't read.
             </p>
           </div>
@@ -197,28 +193,27 @@ const TemplatesPage = () => {
           const TierIcon = getTierIcon(template.tier);
           const tierColor = getTierColor(template.tier);
           const tierBadgeColor = getTierBadgeColor(template.tier);
-          
+
           return (
             <motion.div
               key={template.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden hover:shadow-lg transition-all duration-200 ${
-                !template.canAccess ? 'border-gray-300 opacity-90' : 'border-gray-200'
-              }`}
+              className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden hover:shadow-lg transition-all duration-200 ${!template.canAccess ? 'border-gray-300 opacity-90' : 'border-gray-200'
+                }`}
             >
               {/* Template Preview */}
               <div className="relative h-64 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
                 <FileText className="h-24 w-24 text-gray-400" />
-                
+
                 {/* Badges */}
                 <div className="absolute top-3 left-3 right-3 flex items-start justify-between">
                   <div className={`flex items-center space-x-1.5 px-3 py-1 rounded-full border ${tierBadgeColor} backdrop-blur-sm`}>
                     <TierIcon className="h-3.5 w-3.5" />
                     <span className="text-xs font-semibold capitalize">{template.tier}</span>
                   </div>
-                  
+
                   {template.isPopular && (
                     <div className="bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1">
                       <Star className="h-3 w-3" />
