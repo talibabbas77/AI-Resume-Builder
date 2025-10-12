@@ -132,9 +132,33 @@ export async function GET(request: NextRequest) {
 
   } catch (error: any) {
     console.error('Session verification error:', error);
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+
+    // Provide more specific error messages
+    let errorMessage = 'Failed to verify session';
+    let statusCode = 500;
+
+    if (error.message?.includes('STRIPE_SECRET_KEY')) {
+      errorMessage = 'Stripe configuration error';
+      console.error('❌ STRIPE_SECRET_KEY not configured');
+    } else if (error.message?.includes('MongoDB') || error.message?.includes('connect')) {
+      errorMessage = 'Database connection error';
+      console.error('❌ MongoDB connection failed');
+    } else if (error.type === 'StripeInvalidRequestError') {
+      errorMessage = 'Invalid Stripe session';
+      statusCode = 400;
+    } else if (error.message?.includes('JWT_SECRET')) {
+      errorMessage = 'Authentication configuration error';
+    }
+
     return NextResponse.json(
-      { error: 'Failed to verify session' },
-      { status: 500 }
+      {
+        error: errorMessage,
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      },
+      { status: statusCode }
     );
   }
 }

@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-export type TemplateTier = 'free' | 'standard' | 'premium';
+export type TemplateTier = 'free' | 'professional' | 'enterprise';
 
 export interface ITemplate extends Document {
   name: string;
@@ -32,7 +32,7 @@ const TemplateSchema = new Schema<ITemplate>({
   },
   tier: {
     type: String,
-    enum: ['free', 'standard', 'premium'],
+    enum: ['free', 'professional', 'enterprise'],
     required: true,
     default: 'free'
   },

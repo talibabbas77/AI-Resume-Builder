@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 interface UpgradeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  requiredTier: 'standard' | 'premium';
+  requiredTier: 'professional' | 'enterprise';
   templateName?: string;
 }
 
@@ -19,28 +19,28 @@ const UpgradeModal = ({ isOpen, onClose, requiredTier, templateName }: UpgradeMo
   };
 
   const pricingPlans = {
-    standard: {
-      name: 'Standard',
+    professional: {
+      name: 'Professional',
       price: 29,
       icon: Sparkles,
       color: 'from-blue-600 to-cyan-500',
       features: [
         'All Free features',
-        'Access to Standard templates',
+        'Access to Professional templates',
         '10 AI-powered resume optimizations per month',
         'Advanced ATS scoring',
         'Priority email support',
         'Export to multiple formats',
       ],
     },
-    premium: {
-      name: 'Premium',
+    enterprise: {
+      name: 'Enterprise',
       price: 49,
       icon: Crown,
       color: 'from-purple-600 to-orange-500',
       features: [
-        'All Standard features',
-        'Access to ALL Premium templates',
+        'All Professional features',
+        'Access to ALL Enterprise templates',
         'Unlimited AI optimizations',
         'Cover letter generation',
         'LinkedIn profile optimization',

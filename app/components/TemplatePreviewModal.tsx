@@ -7,13 +7,13 @@ interface Template {
   id: string;
   name: string;
   description: string;
-  tier: 'free' | 'standard' | 'premium';
+  tier: 'free' | 'professional' | 'enterprise';
   features: string[];
   atsScore: number;
   category: string;
   isPopular: boolean;
   canAccess: boolean;
-  requiredTier: 'standard' | 'premium' | null;
+  requiredTier: 'professional' | 'enterprise' | null;
 }
 
 interface TemplatePreviewModalProps {
@@ -34,17 +34,17 @@ const TemplatePreviewModal = ({ isOpen, onClose, template, onSelectTemplate }: T
           color: 'bg-green-100 text-green-700 border-green-200',
           label: 'Free',
         };
-      case 'standard':
+      case 'professional':
         return {
           icon: Sparkles,
           color: 'bg-blue-100 text-blue-700 border-blue-200',
-          label: 'Standard',
+          label: 'Professional',
         };
-      case 'premium':
+      case 'enterprise':
         return {
           icon: Crown,
           color: 'bg-purple-100 text-purple-700 border-purple-200',
-          label: 'Premium',
+          label: 'Enterprise',
         };
       default:
         return {

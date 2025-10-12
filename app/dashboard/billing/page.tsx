@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 const BillingPage = () => {
   const router = useRouter();
-  const [currentPlan, setCurrentPlan] = useState<'free' | 'standard' | 'premium'>('free');
+  const [currentPlan, setCurrentPlan] = useState<'free' | 'professional' | 'enterprise'>('free');
   const [loading, setLoading] = useState(true);
   const [processingUpgrade, setProcessingUpgrade] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ const BillingPage = () => {
     }
   };
 
-  const handleUpgrade = async (planType: 'standard' | 'premium') => {
+  const handleUpgrade = async (planType: 'professional' | 'enterprise') => {
     setProcessingUpgrade(planType);
     
     try {
@@ -78,15 +78,15 @@ const BillingPage = () => {
       disabled: true,
     },
     {
-      id: 'standard',
-      name: 'Standard',
+      id: 'professional',
+      name: 'Professional',
       price: 29,
       icon: Sparkles,
       color: 'from-blue-600 to-cyan-500',
       description: 'Perfect for active job seekers',
       features: [
         'All Free features',
-        '6 Standard templates',
+        '6 Professional templates',
         'Unlimited resume exports',
         '10 AI optimizations/month',
         'Advanced ATS scoring',
@@ -94,19 +94,19 @@ const BillingPage = () => {
         'Multiple format exports',
         'Custom styling options',
       ],
-      cta: 'Upgrade to Standard',
+      cta: 'Upgrade to Professional',
       popular: true,
     },
     {
-      id: 'premium',
-      name: 'Premium',
+      id: 'enterprise',
+      name: 'Enterprise',
       price: 49,
       icon: Crown,
       color: 'from-purple-600 to-orange-500',
       description: 'For serious professionals',
       features: [
-        'All Standard features',
-        'ALL 10 Premium templates',
+        'All Professional features',
+        'ALL 10 Enterprise templates',
         'Unlimited AI optimizations',
         'Cover letter generation',
         'LinkedIn optimization',
@@ -115,7 +115,7 @@ const BillingPage = () => {
         '24/7 Priority support',
         'Early access to features',
       ],
-      cta: 'Upgrade to Premium',
+      cta: 'Upgrade to Enterprise',
       recommended: true,
     },
   ];
@@ -149,7 +149,7 @@ const BillingPage = () => {
             <p className="text-sm text-blue-800">
               {currentPlan === 'free' 
                 ? 'You are currently on the free plan. Upgrade to unlock more features and templates.' 
-                : `You have access to ${currentPlan === 'standard' ? 'Standard' : 'Premium'} features and templates.`
+                : `You have access to ${currentPlan === 'professional' ? 'Professional' : 'Enterprise'} features and templates.`
               }
             </p>
           </div>
@@ -162,8 +162,8 @@ const BillingPage = () => {
           const Icon = plan.icon;
           const isCurrentPlan = currentPlan === plan.id;
           const canUpgrade = 
-            (currentPlan === 'free' && (plan.id === 'standard' || plan.id === 'premium')) ||
-            (currentPlan === 'standard' && plan.id === 'premium');
+            (currentPlan === 'free' && (plan.id === 'professional' || plan.id === 'enterprise')) ||
+            (currentPlan === 'professional' && plan.id === 'enterprise');
           
           return (
             <motion.div
@@ -228,7 +228,7 @@ const BillingPage = () => {
                     <motion.button
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      onClick={() => handleUpgrade(plan.id as 'standard' | 'premium')}
+                      onClick={() => handleUpgrade(plan.id as 'professional' | 'enterprise')}
                       disabled={processingUpgrade === plan.id}
                       className={`w-full bg-gradient-to-r ${plan.color} text-white px-4 py-3 rounded-lg font-semibold hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2`}
                     >

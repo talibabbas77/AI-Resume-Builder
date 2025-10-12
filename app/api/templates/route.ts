@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth-token');
     
-    let userPlan: 'free' | 'standard' | 'premium' = 'free';
+    let userPlan: 'free' | 'professional' | 'enterprise' = 'free';
     
     if (token?.value) {
       try {
@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
     const templatesWithAccess = templates.map(template => {
       const canAccess = 
         template.tier === 'free' ||
-        (template.tier === 'standard' && (userPlan === 'standard' || userPlan === 'premium')) ||
-        (template.tier === 'premium' && userPlan === 'premium');
+        (template.tier === 'professional' && (userPlan === 'professional' || userPlan === 'enterprise')) ||
+        (template.tier === 'enterprise' && userPlan === 'enterprise');
 
       return {
         id: template.templateId,

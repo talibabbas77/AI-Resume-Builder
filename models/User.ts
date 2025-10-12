@@ -4,7 +4,7 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password: string;
-  plan: 'free' | 'standard' | 'premium';
+  plan: 'free' | 'professional' | 'enterprise';
   isActive: boolean;
   stripeCustomerId?: string;
   stripeSessionId?: string;
@@ -38,7 +38,7 @@ const UserSchema = new Schema<IUser>({
   },
   plan: {
     type: String,
-    enum: ['free', 'standard', 'premium'],
+    enum: ['free', 'professional', 'enterprise'],
     default: 'free'
   },
   isActive: {

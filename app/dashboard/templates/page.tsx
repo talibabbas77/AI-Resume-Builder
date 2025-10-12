@@ -11,25 +11,25 @@ interface Template {
   id: string;
   name: string;
   description: string;
-  tier: 'free' | 'standard' | 'premium';
+  tier: 'free' | 'professional' | 'enterprise';
   features: string[];
   atsScore: number;
   category: string;
   isPopular: boolean;
   canAccess: boolean;
-  requiredTier: 'standard' | 'premium' | null;
+  requiredTier: 'professional' | 'enterprise' | null;
 }
 
 const TemplatesPage = () => {
   const router = useRouter();
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [userPlan, setUserPlan] = useState<'free' | 'standard' | 'premium'>('free');
+  const [userPlan, setUserPlan] = useState<'free' | 'professional' | 'enterprise'>('free');
   const [loading, setLoading] = useState(true);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
-  const [requiredTier, setRequiredTier] = useState<'standard' | 'premium'>('standard');
-  const [filterTier, setFilterTier] = useState<'all' | 'free' | 'standard' | 'premium'>('all');
+  const [requiredTier, setRequiredTier] = useState<'professional' | 'enterprise'>('professional');
+  const [filterTier, setFilterTier] = useState<'all' | 'free' | 'professional' | 'enterprise'>('all');
 
   useEffect(() => {
     fetchTemplates();
@@ -53,7 +53,7 @@ const TemplatesPage = () => {
 
   const handleSelectTemplate = (template: Template) => {
     if (!template.canAccess) {
-      setRequiredTier(template.requiredTier as 'standard' | 'premium');
+      setRequiredTier(template.requiredTier as 'professional' | 'enterprise');
       setSelectedTemplate(template);
       setUpgradeModalOpen(true);
     } else {
@@ -70,9 +70,9 @@ const TemplatesPage = () => {
     switch (tier) {
       case 'free':
         return Check;
-      case 'standard':
+      case 'professional':
         return Sparkles;
-      case 'premium':
+      case 'enterprise':
         return Crown;
       default:
         return Check;
@@ -83,9 +83,9 @@ const TemplatesPage = () => {
     switch (tier) {
       case 'free':
         return 'from-green-600 to-emerald-500';
-      case 'standard':
+      case 'professional':
         return 'from-blue-600 to-cyan-500';
-      case 'premium':
+      case 'enterprise':
         return 'from-purple-600 to-orange-500';
       default:
         return 'from-gray-600 to-gray-500';
@@ -96,9 +96,9 @@ const TemplatesPage = () => {
     switch (tier) {
       case 'free':
         return 'bg-green-100 text-green-700 border-green-200';
-      case 'standard':
+      case 'professional':
         return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'premium':
+      case 'enterprise':
         return 'bg-purple-100 text-purple-700 border-purple-200';
       default:
         return 'bg-gray-100 text-gray-700 border-gray-200';
@@ -154,24 +154,24 @@ const TemplatesPage = () => {
           Free
         </button>
         <button
-          onClick={() => setFilterTier('standard')}
+          onClick={() => setFilterTier('professional')}
           className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-            filterTier === 'standard'
+            filterTier === 'professional'
               ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
         >
-          Standard
+          Professional
         </button>
         <button
-          onClick={() => setFilterTier('premium')}
+          onClick={() => setFilterTier('enterprise')}
           className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-            filterTier === 'premium'
+            filterTier === 'enterprise'
               ? 'bg-gradient-to-r from-purple-600 to-orange-500 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
         >
-          Premium
+          Enterprise
         </button>
       </div>
 
@@ -233,7 +233,7 @@ const TemplatesPage = () => {
                     <div className="text-center">
                       <Lock className="h-12 w-12 text-white mx-auto mb-2" />
                       <p className="text-white font-semibold text-sm">
-                        {template.requiredTier === 'standard' ? 'Standard' : 'Premium'} Plan Required
+                        {template.requiredTier === 'professional' ? 'Professional' : 'Enterprise'} Plan Required
                       </p>
                     </div>
                   </div>
